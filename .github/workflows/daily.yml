@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   pages: write
+  id-token: write
 
 concurrency:
   group: daily-update
@@ -21,22 +22,29 @@ jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Fetch from IEX and rebuild the page
         run: python update_site.py
-      - name: Save and publish
+      - name: Save new data
         if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data index.html
-          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
-          git commit -m "Daily data $(TZ=Asia/Kolkata date +'%d %b %Y')"
-          git pull --rebase
-          git push
-          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Page build not started from here; check Settings > Pages is set to deploy from the main branch"
+          if git diff --cached --quiet; then echo "Nothing new"; else
+            git commit -m "Daily data $(TZ=Asia/Kolkata date +'%d %b %Y')" && git pull --rebase && git push; fi
+          mkdir -p public && cp index.html public/
+      - uses: actions/configure-pages@v5
+        if: always()
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with: { path: public }
+      - id: deploy
+        if: always()
+        uses: actions/deploy-pages@v4
