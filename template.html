@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IEX Revenue Tracker</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&family=Poppins:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0C0E12;--panel:#12151c;--panel2:#171b24;--line:#222733;--line2:#353c4b;--text:#fff;--soft:#c9d0dc;--mute:#8e97a7;--blue:#4784E1;--up:#4cc38a;--down:#ff7b72;
+  --nse:#4784E1;--bse:#e0a43a;--s0:#00a888;--s1:#4784E1;--s2:#e76624;--s3:#9887ef;--s4:#d28e05;--s5:#e24d8b;--s6:#8fb3d9}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.5 Poppins,"Segoe UI",sans-serif}
+.wrapx{max-width:1180px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line);background:rgba(12,14,18,.96);backdrop-filter:blur(6px);position:sticky;top:0;z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0 10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:38px;height:38px;border-radius:10px;background:#11111F;border:1px solid #2a2f45;display:grid;place-items:center;font:italic 600 19px "Playfair Display",Georgia,serif;color:var(--blue)}
+.brand small{display:block;font:500 11px Poppins,sans-serif;letter-spacing:.14em;color:var(--blue);text-transform:uppercase}
+.brand h1{font:italic 600 25px/1.15 "Playfair Display",Georgia,serif;margin:1px 0 0}
+.brand h1 span{color:var(--blue)}
+.meta{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:12.5px;flex-wrap:wrap}
+.meta b{color:var(--text);font-weight:500}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 16px;color:var(--mute);background:none;font-size:14px}
+nav button[aria-current=page]{color:var(--text);border-bottom-color:var(--blue)}
+nav button:hover{color:var(--text)}
+nav button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+button{font:500 13px Poppins,"Segoe UI",sans-serif;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#refresh:hover,.csv:hover{border-color:var(--blue)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:16px 0 2px}
+.fg{display:flex;align-items:center;gap:8px}
+.fg>label,.fg>span{color:var(--mute);font-size:12.5px}
+select,input[type=date]{font:500 13px Poppins,sans-serif;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 10px;color-scheme:dark}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;padding:6px 11px;color:var(--soft)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.dates{display:none;align-items:center;gap:6px;color:var(--mute);font-size:12.5px}
+.dates.on{display:flex}
+section{padding:16px 0 40px}
+section[hidden]{display:none}
+.ttl{margin:4px 0 16px}
+.ttl h2{font:500 18px Poppins,sans-serif;margin:0}
+.ttl p{color:var(--mute);margin:2px 0 0;font-size:13px}
+.cards{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:12px;margin-bottom:16px}
+.cards.c4{grid-template-columns:1.5fr repeat(3,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 17px}
+.card.hero{background:linear-gradient(160deg,rgba(71,132,225,.17),rgba(71,132,225,.04));border-color:rgba(71,132,225,.55)}
+.card small{display:block;color:var(--mute);font-size:12.5px}
+.card b{display:block;font-size:21px;font-weight:600;line-height:1.35;font-variant-numeric:tabular-nums}
+.card.hero b{font-size:29px}
+.card em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:17px 18px 12px;margin-bottom:16px}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ph h3{margin:0;font:500 14.5px Poppins,sans-serif}
+.ph span{color:var(--mute);font-size:12px}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--soft);font-size:12px;margin-bottom:6px} .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cv{overflow-x:auto;position:relative} .cv svg{display:block}
+.cv text{font:400 11px Poppins,"Segoe UI",sans-serif;fill:var(--mute)}
+.cv .zero{stroke:#5a6273} .cv .grid{stroke:#1d222c}
+.cv g.b:hover .m{filter:brightness(1.2)} .cv rect.hit{fill:transparent}
+.cv g.b.on rect.hit{fill:rgba(255,255,255,.05)}
+.note{color:var(--mute);font-size:12px;margin:8px 0 2px}
+.rowsx{display:grid;gap:12px}
+.sr{display:grid;grid-template-columns:96px 1fr 92px 52px 76px;gap:10px;align-items:center;font-variant-numeric:tabular-nums;font-size:13px}
+.sr .nm{color:var(--soft)} .sr .v{text-align:right;font-weight:600} .sr .p{text-align:right;color:var(--mute)} .sr .g{text-align:right;font-size:12px}
+.trk{height:8px;border-radius:4px;background:#1c212c;position:relative} .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.kt{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+.kt th,.kt td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.kt th{color:var(--mute);font-weight:500;font-size:12px}
+.kt td:first-child,.kt th:first-child{text-align:left;color:var(--soft)}
+.kt tr:last-child td{border-bottom:0}
+.kt .big{font-weight:600;color:var(--text)}
+.sharebar{display:inline-block;width:70px;height:6px;border-radius:3px;background:var(--nse);position:relative;vertical-align:1px;margin-left:8px;overflow:hidden}
+.sharebar i{position:absolute;right:0;top:0;bottom:0;background:var(--bse)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.wrap{overflow:auto;max-height:560px;border:1px solid var(--line);border-radius:10px}
+.wrap table{width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:13px}
+.wrap th,.wrap td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.wrap th{font-weight:500;color:var(--mute);background:var(--panel);font-size:12px;vertical-align:bottom;line-height:1.35;position:sticky;top:0;z-index:2}
+.wrap th:first-child,.wrap td:first-child{position:sticky;left:0;text-align:left;z-index:1;background:var(--bg);box-shadow:inset -1px 0 0 var(--line2);min-width:130px}
+.wrap thead th:first-child{z-index:3;background:var(--panel)}
+.wrap th.g,.wrap td.g{border-left:1px solid var(--line2)}
+.wrap tbody tr:hover td{background:var(--panel2)}
+.wrap tr.tot td{font-weight:600;background:#151a25 !important;border-bottom:1px solid var(--line2)}
+.tag{font-size:10.5px;color:var(--mute);margin-left:6px;font-weight:400}
+.method h4{margin:16px 0 4px;font:500 13.5px Poppins,sans-serif;color:var(--soft)}
+.method h4:first-child{margin-top:0}
+.method p,.method li{color:var(--mute);font-size:13px;line-height:1.7;margin:0}
+.method ul{margin:0;padding-left:18px}
+.up{color:var(--up)} .down{color:var(--down)} .na{color:var(--mute)}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#1d222d;border:1px solid #39414f;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;min-width:210px;max-width:300px}
+#tip[hidden]{display:none} #tip strong{font-weight:600;display:block;margin-bottom:2px} #tip .r{display:flex;justify-content:space-between;gap:14px} #tip i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+footer{color:var(--mute);font-size:12px;border-top:1px solid var(--line);padding:14px 0 30px}
+@media(max-width:980px){.cards,.cards.c4{grid-template-columns:1fr 1fr}.card.hero{grid-column:1/-1}.two{grid-template-columns:1fr}}
+@media(max-width:640px){.wrapx{padding:0 16px}.brand h1{font-size:21px}.logo{display:none}.card b{font-size:18px}.card.hero b{font-size:24px}.sr{grid-template-columns:78px 1fr 80px 48px}.sr .g{display:none}}
+.ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrapx">
+    <div class="top">
+      <div class="brand"><div class="logo">S</div><div><small>Shravas Capital · Research</small><h1>IEX <span>revenue tracker</span></h1></div></div>
+      <div class="meta"><span id="asof"></span><button id="refresh" title="Reload the latest data">↻ Refresh</button></div>
+    </div>
+    <nav id="tabs" aria-label="Screens"></nav>
+  </div>
+</header>
+<main class="wrapx">
+  <div class="filters" id="filters">
+    <div class="fg"><label for="period">Period</label><select id="period"></select>
+      <span class="dates" id="dates"><input type="date" id="dfrom" aria-label="From date"> to <input type="date" id="dto" aria-label="To date"></span></div>
+    <div class="fg"><span>View</span><div class="seg" id="gran"></div></div>
+  </div>
+
+  <section id="s-rev">
+    <div class="ttl"><h2 id="e-title"></h2><p id="e-sub"></p></div>
+    <div class="cards" id="e-cards"></div>
+    <div class="two"><div class="panel" id="e-mix"></div><div class="panel" id="e-act"></div></div>
+    <div class="panel"><div class="ph"><h3 id="e-c1t"></h3><span>₹ crore · hover a bar for detail</span></div><div class="lg" id="e-c1l"></div><div class="cv" id="e-c1"></div><p class="note" id="e-c1n"></p></div>
+    <div class="panel"><div class="ph"><h3>YoY growth in revenue</h3><span>%</span></div><div class="cv" id="e-c2"></div><p class="note" id="e-c2n"></p></div>
+    <div class="bar"><div class="ttl" style="margin:0"><h2 style="font-size:16px">Revenue by period</h2><p>₹ crore · newest first</p></div><button class="csv" id="e-csv">Download CSV</button></div>
+    <div class="wrap"><table><thead id="e-thead"></thead><tbody id="e-tbody"></tbody></table></div>
+  </section>
+
+  <section id="s-market" hidden>
+    <div class="ttl"><h2 id="m-title"></h2><p id="m-sub"></p></div>
+    <div class="cards" id="m-cards"></div>
+    <div class="panel"><div class="ph"><h3 id="m-c1t"></h3><span>million units (MU) · hover a bar for detail</span></div><div class="lg" id="m-c1l"></div><div class="cv" id="m-c1"></div></div>
+    <div class="panel"><div class="ph"><h3 id="m-c2t"></h3><span>₹ per unit, average of daily clearing prices</span></div><div class="lg"><span><i style="background:var(--s0)"></i>DAM</span><span><i style="background:var(--s1)"></i>RTM</span></div><div class="cv" id="m-c2"></div></div>
+    <div class="bar"><div class="ttl" style="margin:0"><h2 style="font-size:16px">Volumes and prices by period</h2><p>MU · newest first</p></div><button class="csv" id="m-csv">Download CSV</button></div>
+    <div class="wrap"><table><thead id="m-thead"></thead><tbody id="m-tbody"></tbody></table></div>
+  </section>
+
+  <section id="s-method" hidden>
+    <div class="ttl"><h2>Rates & method</h2><p>How each estimate is built, and the fees in use now</p></div>
+    <div class="panel" id="r-iex"></div>
+    <div class="panel method" id="method"></div>
+  </section>
+</main>
+<footer><div class="wrapx" id="foot"></div></footer>
+<div id="tip" hidden></div>
+<script>
+const D = /*DATA*/null;
+/* ---------- dates ---------- */
+const DAY=864e5, MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], $=id=>document.getElementById(id);
+const toDay = s => {const [y,m,d]=s.split("-").map(Number); return Date.UTC(y,m-1,d)/DAY};
+const ymd = t => {const x=new Date(t*DAY); return [x.getUTCFullYear(),x.getUTCMonth()+1,x.getUTCDate()]};
+const mk = (y,m,d) => Date.UTC(y,m-1,d)/DAY;
+const iso = t => {const [y,m,d]=ymd(t); return `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`};
+const nice = t => {const [y,m,d]=ymd(t); return `${d} ${MN[m-1]} ${y}`};
+const yearBack = t => {const [y,m,d]=ymd(t); return mk(y-1,m,Math.min(d, new Date(Date.UTC(y-1,m,0)).getUTCDate()))};
+const fyOf = t => {const [y,m]=ymd(t); return m>=4?y+1:y};
+const fyLab = f => "FY"+String(f%100).padStart(2,"0");
+const FIRST=toDay(D.first);
+
+/* ---------- prefix sums over calendar days. Row: day, revenue x7 (Rs cr), volume x6 (MU), certificates (lakh), DAM and RTM price ---------- */
+const SEGS=[["DAM","--s0"],["RTM","--s1"],["G-DAM","--s2"],["HP-DAM","--s3"],["TAM","--s4"],["DAC / Intraday","--s5"],["Certificates","--s6"]].map(([n,c])=>({n,c:`var(${c})`}));
+const VSEG=SEGS.slice(0,6), ASOF=toDay(D.asof), LAST=ASOF, N=ASOF-FIRST+1;   /* 14 sums, then price sum and count for DAM, RTM */
+const PS=[...Array(18)].map(()=>new Float64Array(N+1));
+D.rows.forEach((r,i)=>{ for(let k=0;k<14;k++) PS[k][i+1]=PS[k][i]+r[k+1];
+  for(const j of [0,1]){ const p=r[15+j]; PS[14+2*j][i+1]=PS[14+2*j][i]+(p||0); PS[15+2*j][i+1]=PS[15+2*j][i]+(p===null?0:1) } });
+function span(a,b){
+  const A=Math.max(a,FIRST), B=Math.min(b,ASOF), o={seg:Array(7).fill(0),vol:Array(7).fill(0),tot:0,mu:0,days:0,px:[null,null],ok:a>=FIRST&&b<=ASOF};
+  if(A>B){o.ok=false; return o}
+  const g=k=>PS[k][B-FIRST+1]-PS[k][A-FIRST];
+  for(let k=0;k<7;k++){o.seg[k]=g(k); o.tot+=o.seg[k]; o.vol[k]=g(k+7); if(k<6) o.mu+=o.vol[k]}
+  o.px=[0,1].map(j=>g(15+2*j)?g(14+2*j)/g(15+2*j):null); o.days=B-A+1; return o;
+}
+const PROV=D.provisional.map(m=>{const t=toDay(m),[y,mm]=ymd(t); return [t,mk(y,mm+1,1)-1,`${MN[mm-1]} ${y}`]}), PNAMES=PROV.map(p=>p[2]).join(", ");
+const isProv=(a,b)=>PROV.some(p=>a<=p[1]&&b>=p[0]);
+/* ---------- periods ---------- */
+const GRANS=[["day","Day"],["week","Week"],["month","Month"],["quarter","Quarter"],["fy","Year"]];
+const GNAME={day:"day",week:"week",month:"month",quarter:"quarter",fy:"financial year"};
+function periodOf(t,g){
+  const [y,m]=ymd(t);
+  if(g==="day") return [t,t,nice(t)];
+  if(g==="week"){const s=t-((new Date(t*DAY).getUTCDay()+6)%7); return [s,s+6,"Wk of "+nice(s)]}
+  if(g==="month") return [mk(y,m,1),mk(y,m+1,1)-1,`${MN[m-1]} ${y}`];
+  const fy=m>=4?y+1:y;
+  if(g==="quarter"){const q=Math.floor(((m+8)%12)/3), sm=4+q*3, sy=sm>12?fy:fy-1, mm=(sm-1)%12+1; return [mk(sy,mm,1),mk(sy,mm+3,1)-1,`Q${q+1} ${fyLab(fy)}`]}
+  return [mk(fy-1,4,1),mk(fy,4,1)-1,fyLab(fy)];
+}
+const back=(t,g)=>g==="day"||g==="week"?t-364:yearBack(t);
+
+
+/* ---------- state ---------- */
+const TABS=[["rev","Revenue",""],["market","Market data",""],["method","Rates & method",""]];
+const FYNOW=fyOf(LAST), FYS=[]; for(let f=FYNOW; f>=fyOf(FIRST); f--) FYS.push(f);
+const S={tab:"rev",gran:"month",range:fyLab(FYNOW),from:FIRST,to:LAST};
+function rangeOf(r){
+  if(r==="all") return [FIRST,LAST];
+  if(r.startsWith("FY")){const f=2000+ +r.slice(2); return [Math.max(mk(f-1,4,1),FIRST),Math.min(mk(f,4,1)-1,LAST)]}
+  const n={"1M":1,"3M":3,"6M":6,"1Y":12}[r]; const [y,m,d]=ymd(LAST); return [Math.max(mk(y,m-n,d)+1,FIRST),LAST];
+}
+try{ const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("p")&&TABS.some(x=>x[0]===h.get("p"))) S.tab=h.get("p");
+  if(h.get("g")&&GRANS.some(x=>x[0]===h.get("g"))) S.gran=h.get("g");
+  if(h.get("r")) S.range=h.get("r");
+  if(S.range==="custom"&&h.get("f")&&h.get("t")){S.from=Math.max(toDay(h.get("f")),FIRST); S.to=Math.min(toDay(h.get("t")),LAST)}
+  else { if(S.range==="custom"||!(S.range==="all"||/^FY\d\d$/.test(S.range)||["1M","3M","6M","1Y"].includes(S.range))) S.range=fyLab(FYNOW); [S.from,S.to]=rangeOf(S.range) }
+}catch(e){S.range=fyLab(FYNOW); [S.from,S.to]=rangeOf(S.range)}
+
+/* ---------- formatting ---------- */
+const cr=v=>v===null||v===undefined||isNaN(v)?"–":v.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cr0=v=>v===null||v===undefined||isNaN(v)?"–":Math.round(v).toLocaleString("en-IN");
+const pct=(v,d=1)=>v===null||v===undefined||isNaN(v)?"–":v.toFixed(d)+"%";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const grv=(c,o)=>c===null||o===null||!(o>0)?null:(c/o-1)*100;
+function G(v){ if(v===null||v===undefined||isNaN(v)) return '<span class="na">n.a.</span>'; const r=Math.abs(v).toFixed(1); return r==="0.0"?"0.0%":`<span class="${v>0?"up":"down"}">${v>0?"▲ +":"▼ −"}${r}%</span>` }
+function PP(v){ if(v===null||v===undefined||isNaN(v)) return '<span class="na">n.a.</span>'; const r=Math.abs(v).toFixed(1); return r==="0.0"?"0.0 pp":`<span class="${v>0?"up":"down"}">${v>0?"+":"−"}${r} pp</span>` }
+const btn=(label,on,fn,attr="aria-pressed")=>{const b=document.createElement("button"); b.innerHTML=label; b.setAttribute(attr,attr==="aria-current"?(on?"page":"false"):!!on); b.onclick=fn; return b};
+const rangeLabel=r=>r==="all"?"All data":r==="custom"?"Custom dates":r.startsWith("FY")?(r===fyLab(FYNOW)?r+" to date":r):"Last "+r.replace("M"," months").replace("1Y","12 months").replace("1 months","month");
+function setHash(){ const h=new URLSearchParams({p:S.tab,g:S.gran,r:S.range}); if(S.range==="custom"){h.set("f",iso(S.from)); h.set("t",iso(S.to))} history.replaceState(null,"","#"+h.toString()) }
+function go(ch){Object.assign(S,ch); setHash(); render()}
+function controls(){
+  $("tabs").replaceChildren(...TABS.map(([k,v,c])=>btn((c?`<i style="background:${c}"></i>`:"")+v,S.tab===k,()=>go({tab:k}),"aria-current")));
+  $("filters").style.display=S.tab==="method"?"none":"";
+  const opts=[...FYS.map(fyLab),"1M","3M","6M","1Y","all","custom"];
+  $("period").innerHTML=opts.map(k=>`<option value="${k}"${S.range===k?" selected":""}>${rangeLabel(k)}</option>`).join("");
+  $("period").onchange=e=>{const k=e.target.value; if(k==="custom") go({range:"custom"}); else {const [a,b]=rangeOf(k); go({range:k,from:a,to:b})}};
+  $("dates").classList.toggle("on",S.range==="custom");
+  for(const [el,v] of [[$("dfrom"),S.from],[$("dto"),S.to]]){el.min=iso(FIRST); el.max=iso(LAST); el.value=iso(v)}
+  $("dfrom").onchange=$("dto").onchange=()=>{const f=$("dfrom").value,t=$("dto").value; if(!f||!t) return; let a=toDay(f),b=toDay(t); if(a>b)[a,b]=[b,a]; go({range:"custom",from:Math.max(a,FIRST),to:Math.min(b,LAST)})};
+  $("gran").replaceChildren(...GRANS.map(([k,v])=>btn(v,S.gran===k,()=>go({gran:k}))));
+}
+function render(){
+  controls();
+  $("s-rev").hidden=S.tab!=="rev"; $("s-market").hidden=S.tab!=="market"; $("s-method").hidden=S.tab!=="method";
+  $("asof").innerHTML=`Data to <b>${nice(ASOF)}</b>`;
+  if(S.tab==="rev") revenue();
+  if(S.tab==="market") market();
+  if(S.tab==="method") method();
+}
+
+/* ---------- period rows ---------- */
+function prow(from,to){
+  const out=[], g=S.gran; let t=from;
+  while(t<=to){
+    const [a,b,label]=periodOf(t,g), A=Math.max(a,from), B=Math.min(b,to);
+    out.push({a,b,A,B,label,c:span(A,B),o:span(back(A,g),back(B,g)),cut:A>a||B<b,live:B===to&&b>to&&to===ASOF,prov:isProv(A,B)});
+    t=b+1;
+  }
+  return out;
+}
+function shortLabel(r){ const g=S.gran,[yy,mm,dd]=ymd(r.a); if(g==="day"||g==="week") return `${dd} ${MN[mm-1]}`; if(g==="month") return `${MN[mm-1]} ’${String(yy).slice(2)}`; return r.label }
+const trow=(c,n,v)=>`<div class="r"><span>${c?`<i style="background:${c}"></i>`:""}${n}</span><span>${v}</span></div>`;
+const card=(l,v,g,e,c="")=>`<div class="card ${c}"><small>${l}</small><b>${v}</b><em>${g}${e?" · "+e:""}</em></div>`;
+const tagOf=r=>r.live?" (to date)":r.cut?" (part)":"";
+const yoy=r=>r.o.ok?grv(r.c.tot,r.o.tot):null, yoyV=r=>r.o.ok?grv(r.c.mu,r.o.mu):null;
+const sub=(arr,ks)=>ks.reduce((a,k)=>a+arr[k],0);
+const legend=ss=>ss.map(s=>`<span><i style="background:${s.c}"></i>${s.n}</span>`).join("");
+const px=v=>v===null?"–":"₹"+v.toFixed(2);
+function win(){ const w=span(S.from,S.to), o=span(yearBack(S.from),yearBack(S.to)); return [w,o,o.ok&&S.from<=S.to] }
+function table(id,cols,R,w,y){
+  $(id+"-thead").innerHTML="<tr><th>Period</th>"+cols.map(c=>`<th class="${c[3]?"g":""}">${c[0]}</th>`).join("")+"</tr>";
+  const all=[{label:"Total, selected period",c:w,y,tot:1},...[...R].reverse()];
+  $(id+"-tbody").innerHTML=all.map(r=>`<tr class="${r.tot?"tot":""}"><td>${esc(r.label)}${!r.tot&&(r.live||r.cut)?`<span class="tag">${r.live?"to date":"part"}</span>`:""}${r.prov?'<span class="tag" title="IEX has not reported this month\'s TAM yet">TAM provisional</span>':""}</td>`+
+    cols.map(c=>`<td class="${c[3]?"g":""}">${c[1](r)}</td>`).join("")+"</tr>").join("");
+  return [["Period","Start","End",...cols.map(c=>c[4]||c[0]),"TAM provisional"],...[...R].reverse().map(r=>[r.label,iso(r.A),iso(r.B),...cols.map(c=>c[2](r)),r.prov?"yes":""])];
+}
+const n4=v=>v===null||v===undefined?"":(+v).toFixed(4), g2=v=>v===null?"":v.toFixed(2);
+
+/* ---------- revenue screen ---------- */
+let TABLES={e:[],m:[]};
+function revenue(){
+  const {from,to}=S, [w,o,okY]=win(), y=(c,p)=>okY?grv(c,p):null, sh=v=>w.tot?pct(v/w.tot*100)+" of total":"";
+  $("e-title").textContent=`IEX · ${rangeLabel(S.range)} · ${nice(from)} – ${nice(to)}`;
+  $("e-sub").textContent=`Gross transaction-fee revenue, ₹ crore · growth vs ${nice(yearBack(from))} – ${nice(yearBack(to))}`+(okY?"":" (not available: data starts "+nice(FIRST)+")");
+  const segCard=k=>card(SEGS[k].n,"₹"+cr(w.seg[k])+" cr",G(y(w.seg[k],o.seg[k])),sh(w.seg[k])), oth=[2,3,5,6];
+  $("e-cards").innerHTML=card("Total revenue","₹"+cr(w.tot)+" cr",G(y(w.tot,o.tot))+" YoY",`${cr0(w.days)} days`,"hero")+segCard(1)+segCard(0)+segCard(4)+
+    card("Other","₹"+cr(sub(w.seg,oth))+" cr",G(y(sub(w.seg,oth),sub(o.seg,oth))),"G-DAM, HP-DAM, DAC, certificates");
+  const list=SEGS.map((s,k)=>({s,v:w.seg[k],o:o.seg[k]})).sort((a,b)=>b.v-a.v), mx=Math.max(...list.map(x=>x.v),1e-9);
+  $("e-mix").innerHTML=`<div class="ph"><h3>Revenue by segment</h3><span>₹ cr · share · YoY</span></div><div class="rowsx">`+
+    list.map(x=>`<div class="sr"><span class="nm">${x.s.n}</span><span class="trk"><i style="width:${x.v/mx*100}%;background:${x.s.c}"></i></span><span class="v">${cr(x.v)}</span><span class="p">${w.tot?pct(x.v/w.tot*100):"–"}</span><span class="g">${G(y(x.v,x.o))}</span></div>`).join("")+`</div>`;
+  const pd=(x,k)=>x.days?x.vol[k]/x.days:null, row=(n,v,g)=>`<tr><td>${n}</td><td class="big">${v}</td><td>${g}</td></tr>`, gp=k=>G(okY?grv(pd(w,k),pd(o,k)):null);
+  $("e-act").innerHTML=`<div class="ph"><h3>Activity</h3><span>average per day, million units (MU)</span></div>
+    <table class="kt"><thead><tr><th></th><th>Per day</th><th>YoY</th></tr></thead><tbody>`+
+    row("All electricity",cr(w.days?w.mu/w.days:null),G(okY?grv(w.mu/w.days,o.mu/o.days):null))+[1,0,4,2,5].map(k=>row(SEGS[k].n,cr(pd(w,k)),gp(k))).join("")+
+    row("Certificates, lakh in the period",cr(w.vol[6]),G(y(w.vol[6],o.vol[6])))+row("DAM price, ₹/unit",px(w.px[0]),G(y(w.px[0],o.px[0])))+row("RTM price, ₹/unit",px(w.px[1]),G(y(w.px[1],o.px[1])))+`</tbody></table>`;
+  const R=prow(from,to), tipOf=r=>`<strong>${esc(r.label)}${tagOf(r)}</strong>`+SEGS.map((s,k)=>trow(s.c,s.n,"₹"+cr(r.c.seg[k])+" cr")).join("")+trow("","Total","₹"+cr(r.c.tot)+" cr")+trow("","YoY",G(yoy(r)))+
+    `<div class="r" style="color:var(--mute)"><span>Days</span><span>${r.c.days}</span></div>`+(r.prov?'<div style="color:var(--mute)">TAM provisional</div>':"");
+  $("e-c1t").textContent=`Revenue by ${GNAME[S.gran]}`; $("e-c1l").innerHTML=legend(SEGS);
+  bars($("e-c1"),R.map(r=>({label:r.label,short:shortLabel(r),tip:tipOf(r),parts:SEGS.map((s,k)=>({v:r.c.seg[k],color:s.c}))})));
+  $("e-c1n").textContent=isProv(from,to)?`TAM for ${PNAMES} is provisional: it counts only the trades found and usually rises once IEX reports the month.`:"";
+  const gi=R.map(r=>{const v=yoy(r); return {label:r.label,short:shortLabel(r),tip:tipOf(r),parts:[{v,color:v===null?"transparent":v>=0?"var(--up)":"var(--down)"}]}});
+  bars($("e-c2"),gi,{height:200,signed:true,unit:"%"});
+  const miss=gi.filter(x=>x.parts[0].v===null).length;
+  $("e-c2n").textContent=miss?`${miss} of ${gi.length} periods have no comparable period a year earlier (data starts ${nice(FIRST)}).`:"";
+  const cols=[["Total<br>revenue",x=>cr(x.c.tot),x=>n4(x.c.tot),1,"Total revenue (Rs cr)"],["YoY",x=>G(x.tot?x.y:yoy(x)),x=>g2(yoy(x)),0,"YoY %"],
+    ...SEGS.map((s,k)=>[s.n,x=>cr(x.c.seg[k]),x=>n4(x.c.seg[k]),k===0,s.n+" (Rs cr)"]),
+    ["Electricity<br>volume, MU",x=>cr(x.c.mu),x=>n4(x.c.mu),1,"Electricity volume (MU)"],["Days",x=>cr0(x.c.days),x=>x.c.days,0]];
+  TABLES.e=table("e",cols,R,w,y(w.tot,o.tot)); TABLES.eName=`IEX_revenue_${S.gran}_${iso(from)}_to_${iso(to)}.csv`;
+}
+
+/* ---------- market screen ---------- */
+function market(){
+  const {from,to}=S, [w,o,okY]=win(), y=(c,p)=>okY?grv(c,p):null;
+  $("m-title").textContent=`Volumes and prices · ${rangeLabel(S.range)} · ${nice(from)} – ${nice(to)}`;
+  $("m-sub").textContent=`Volumes on IEX, the base of the revenue estimate · growth vs ${nice(yearBack(from))} – ${nice(yearBack(to))}`+(okY?"":" (not available)");
+  const green=x=>x.vol[2];
+  $("m-cards").innerHTML=card("Electricity volume",cr0(w.mu)+" MU",G(y(w.mu,o.mu))+" YoY",cr(w.mu/w.days)+" MU a day","hero")+
+    card("RTM share of volume",pct(w.mu?w.vol[1]/w.mu*100:null),okY?PP(w.vol[1]/w.mu*100-o.vol[1]/o.mu*100)+" YoY":"n.a.","of electricity")+
+    card("DAM price",px(w.px[0]),G(y(w.px[0],o.px[0])),"per unit")+card("RTM price",px(w.px[1]),G(y(w.px[1],o.px[1])),"per unit")+
+    card("Certificates",cr(w.vol[6])+" lakh",G(y(w.vol[6],o.vol[6])),"REC and ESCerts");
+  const R=prow(from,to), tipOf=r=>`<strong>${esc(r.label)}${tagOf(r)}</strong>`+VSEG.map((s,k)=>trow(s.c,s.n,cr(r.c.vol[k])+" MU")).join("")+trow("","Total",cr(r.c.mu)+" MU")+trow("","YoY",G(yoyV(r)))+
+    trow("","DAM price",px(r.c.px[0]))+trow("","RTM price",px(r.c.px[1]));
+  $("m-c1t").textContent=`Electricity volume by ${GNAME[S.gran]}`; $("m-c1l").innerHTML=legend(VSEG);
+  bars($("m-c1"),R.map(r=>({label:r.label,short:shortLabel(r),tip:tipOf(r),parts:VSEG.map((s,k)=>({v:r.c.vol[k],color:s.c}))})));
+  $("m-c2t").textContent=`DAM and RTM price by ${GNAME[S.gran]}`;
+  lines($("m-c2"),R.map(r=>({label:r.label,short:shortLabel(r),tip:tipOf(r),v:r.c.px})),["var(--s0)","var(--s1)"]);
+  const cols=[["Electricity<br>volume",x=>cr(x.c.mu),x=>n4(x.c.mu),1,"Electricity volume (MU)"],["YoY",x=>G(x.tot?x.y:yoyV(x)),x=>g2(yoyV(x)),0,"YoY %"],
+    ...VSEG.map((s,k)=>[s.n,x=>cr(x.c.vol[k]),x=>n4(x.c.vol[k]),k===0,s.n+" (MU)"]),["Certificates<br>lakh",x=>cr(x.c.vol[6]),x=>n4(x.c.vol[6]),1,"Certificates (lakh)"],
+    ["DAM price<br>₹/unit",x=>px(x.c.px[0]),x=>n4(x.c.px[0]),1,"DAM price (Rs/unit)"],["RTM price<br>₹/unit",x=>px(x.c.px[1]),x=>n4(x.c.px[1]),0,"RTM price (Rs/unit)"]];
+  TABLES.m=table("m",cols,R,w,y(w.mu,o.mu)); TABLES.mName=`IEX_volumes_${S.gran}_${iso(from)}_to_${iso(to)}.csv`;
+}
+
+/* ---------- method ---------- */
+function method(){
+  const f=D.fees, tr=(a,v,s)=>`<tr><td>${a}</td><td class="big">${v}</td><td class="na">${s}</td></tr>`, e=k=>`₹${f[k]/2} per MWh`;
+  $("r-iex").innerHTML=`<div class="ph"><h3>Fees used now (${fyLab(FYNOW)})</h3><span>each side, buyer and seller</span></div><table class="kt"><tbody>
+    ${tr("Day-ahead (DAM), High-price (HP-DAM)",e("dam"),"final scheduled volume")}${tr("Real-time (RTM)",e("rtm"),"final scheduled volume")}${tr("Green day-ahead (G-DAM)",e("gdam"),"final scheduled volume")}
+    ${tr("Term-ahead (TAM), including green",e("tam"),"traded volume")}${tr("Day-ahead contingency (DAC) and Intraday, including green",e("dac"),"traded volume")}
+    ${tr("Certificates (REC, ESCerts)",`₹${f.cert/2} each`,"₹20 each side up to FY24")}</tbody></table>`;
+  $("method").innerHTML=`<h4>What the numbers are</h4><p>Gross transaction-fee revenue: each day's volume × the published fee × both sides, summed. ₹20 per MWh from each side is 4 paise per unit traded. Discounts, membership fees, other income and the gas exchange (IGX) are not included. The daily figures are the same as in the yearly IEX workbooks.</p>
+    <h4>Which day a trade counts on</h4><ul><li>RTM: the day of delivery, which is also the day of the auction.</li><li>DAM and HP-DAM: the auction day (the day before delivery) from Dec 2022; the delivery day before that.</li><li>G-DAM: the auction day from FY25; the delivery day before that.</li><li>TAM, DAC and Intraday: the day the trade was made.</li></ul>
+    <h4>TAM</h4><ul><li>IEX's trade files do not include every TAM trade (mostly any-day auctions are missing). Each month is therefore matched to the volume IEX reports for it, and any shortfall is spread evenly over the month's days. Daily TAM is indicative; monthly TAM ties to the reported figure.</li>
+    <li>A month IEX has not reported yet counts only the trades found, and is marked provisional${PNAMES?` (now: ${PNAMES})`:""}.</li></ul>
+    <h4>Prices</h4><p>Average market clearing price of the day by delivery date. A longer period shows the simple average of its days.</p>
+    <h4>Sources and updates</h4><p>IEX market data pages, and IEX's monthly volume releases. Updated every night at 12 AM for the day just ended.</p>`;
+}
+
+/* ---------- charts (plain SVG) ---------- */
+const tip=$("tip");
+function showTip(e,html){tip.innerHTML=html; tip.hidden=false; const w=tip.offsetWidth,h=tip.offsetHeight; let x=e.clientX+14,yy=e.clientY+14; if(x+w>innerWidth-8) x=e.clientX-w-14; if(yy+h>innerHeight-8) yy=e.clientY-h-14; tip.style.left=x+"px"; tip.style.top=yy+"px"}
+const hideTip=()=>{tip.hidden=true};
+function ticks(max,min=0){ const sp=max-min||1, raw=sp/4, p=Math.pow(10,Math.floor(Math.log10(raw))), st=[1,2,2.5,5,10].map(k=>k*p).find(k=>sp/k<=5); const out=[]; for(let v=Math.floor(min/st)*st; v<=max+st*0.001; v+=st) out.push(+v.toFixed(10)); if(out[out.length-1]<max) out.push(out[out.length-1]+st); return out }
+const fmtAx=v=>Math.abs(v)>=1000?(v/1000).toLocaleString("en-IN",{maximumFractionDigits:1})+"k":v.toLocaleString("en-IN",{maximumFractionDigits:2});
+function svgEl(tag,attrs){const e=document.createElementNS("http://www.w3.org/2000/svg",tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e}
+function topRound(x,y,w,h,r){ r=Math.min(r,w/2,h); if(h<=0) return ""; return `M${x},${y+h}V${y+r}Q${x},${y} ${x+r},${y}H${x+w-r}Q${x+w},${y} ${x+w},${y+r}V${y+h}Z` }
+function botRound(x,y,w,h,r){ r=Math.min(r,w/2,h); if(h<=0) return ""; return `M${x},${y}V${y+h-r}Q${x},${y+h} ${x+r},${y+h}H${x+w-r}Q${x+w},${y+h} ${x+w},${y+h-r}V${y}Z` }
+function bars(host,items,{height=300,signed=false,unit=""}={}){
+  host.replaceChildren(); if(!items.length){host.innerHTML='<p class="note">No trading days in this period.</p>'; return}
+  const L=54,Rr=8,T=10,B=40,avail=host.clientWidth||900;
+  const band=Math.max(signed?6:7,Math.min(64,(avail-L-Rr)/items.length)), W=L+Rr+band*items.length, H=height;
+  const sums=items.map(it=>it.parts.reduce((s,p)=>s+(p.v||0),0));
+  let mx=Math.max(0,...(signed?items.map(it=>it.parts[0].v??0):sums)), mn=signed?Math.min(0,...items.map(it=>it.parts[0].v??0)):0;
+  if(mx===mn) mx=mn+1;
+  const tk=ticks(mx,mn), top=tk[tk.length-1], bot=Math.min(tk[0],mn), y=v=>T+(top-v)/(top-bot)*(H-T-B);
+  const svg=svgEl("svg",{width:W,height:H,role:"img"});
+  for(const v of tk){ svg.append(svgEl("line",{x1:L,x2:W-Rr,y1:y(v),y2:y(v),class:v===0?"zero":"grid"})); const t=svgEl("text",{x:L-8,y:y(v)+4,"text-anchor":"end"}); t.textContent=fmtAx(v)+unit; svg.append(t) }
+  const bw=Math.max(2,Math.min(28,band*0.66)), every=Math.ceil(64/band);
+  items.forEach((it,i)=>{
+    const g=svgEl("g",{class:"b"}), x0=L+i*band, xb=x0+(band-bw)/2;
+    g.append(svgEl("rect",{class:"hit",x:x0,y:T,width:band,height:H-T-B}));
+    if(signed){ const v=it.parts[0].v; if(v!==null&&v!==undefined){ const h=Math.abs(y(v)-y(0)); g.append(svgEl("path",{class:"m",fill:it.parts[0].color,d:v>=0?topRound(xb,y(v),bw,h,Math.min(4,bw/2)):botRound(xb,y(0),bw,h,Math.min(4,bw/2))})) } }
+    else { let acc=0; const vis=it.parts.filter(p=>p.v>0), lastI=vis.length-1;
+      vis.forEach((p,k)=>{ const y1=y(acc+p.v), y0=y(acc), gap=k<lastI?1.5:0, h=Math.max(0,y0-y1-gap);
+        g.append(svgEl("path",{class:"m",fill:p.color,d:k===lastI?topRound(xb,y1,bw,h,Math.min(4,bw/2)):`M${xb},${y1+gap}h${bw}v${h}h${-bw}Z`})); acc+=p.v }); }
+    if(i%every===0||i===items.length-1&&items.length<=every){ const t=svgEl("text",{x:x0+band/2,y:H-B+16,"text-anchor":"middle"}); t.textContent=it.short||it.label; g.append(t) }
+    g.addEventListener("mousemove",e=>{g.classList.add("on"); showTip(e,it.tip)}); g.addEventListener("mouseleave",()=>{g.classList.remove("on"); hideTip()});
+    svg.append(g);
+  });
+  host.append(svg); host.scrollLeft=host.scrollWidth;
+}
+
+function lines(host,items,colors,{height=230}={}){
+  host.replaceChildren(); const vals=items.flatMap(i=>i.v).filter(v=>v!==null); if(!vals.length){host.innerHTML='<p class="note">No prices in this period.</p>'; return}
+  const L=54,Rr=8,T=10,B=40,avail=host.clientWidth||900, band=Math.max(7,Math.min(64,(avail-L-Rr)/items.length)), W=L+Rr+band*items.length, H=height;
+  const tk=ticks(Math.max(...vals)), top=tk[tk.length-1], y=v=>T+(top-v)/top*(H-T-B), x=i=>L+(i+.5)*band, every=Math.ceil(64/band);
+  const svg=svgEl("svg",{width:W,height:H,role:"img"});
+  for(const v of tk){ svg.append(svgEl("line",{x1:L,x2:W-Rr,y1:y(v),y2:y(v),class:v===0?"zero":"grid"})); const t=svgEl("text",{x:L-8,y:y(v)+4,"text-anchor":"end"}); t.textContent="₹"+fmtAx(v); svg.append(t) }
+  colors.forEach((c,j)=>{ let d="",pen=false; items.forEach((it,i)=>{ if(it.v[j]===null){pen=false; return} d+=(pen?"L":"M")+x(i).toFixed(1)+","+y(it.v[j]).toFixed(1); pen=true }); svg.append(svgEl("path",{class:"ln",d,style:`stroke:${c}`})) });
+  items.forEach((it,i)=>{
+    const g=svgEl("g",{class:"b"}); g.append(svgEl("rect",{class:"hit",x:L+i*band,y:T,width:band,height:H-T-B}));
+    if(items.length<=40) it.v.forEach((v,j)=>{ if(v!==null) g.append(svgEl("circle",{class:"m",cx:x(i),cy:y(v),r:4,fill:colors[j],stroke:"var(--panel)","stroke-width":2})) });
+    if(i%every===0){ const t=svgEl("text",{x:x(i),y:H-B+16,"text-anchor":"middle"}); t.textContent=it.short; g.append(t) }
+    g.addEventListener("mousemove",e=>{g.classList.add("on"); showTip(e,it.tip)}); g.addEventListener("mouseleave",()=>{g.classList.remove("on"); hideTip()});
+    svg.append(g);
+  });
+  host.append(svg); host.scrollLeft=host.scrollWidth;
+}
+function dl(rows,name){const txt=rows.map(r=>r.map(c=>/[",]/.test(String(c))?`"${String(c).replace(/"/g,'""')}"`:c).join(",")).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$("e-csv").onclick=()=>dl(TABLES.e,TABLES.eName); $("m-csv").onclick=()=>dl(TABLES.m,TABLES.mName);
+$("refresh").onclick=()=>{location.reload()};
+$("foot").innerHTML=`Shravas Capital · Research. Estimates from IEX volumes × published fees; not reported figures. Built ${D.built}.`;
+addEventListener("hashchange",()=>{const h=new URLSearchParams(location.hash.slice(1)); if(h.get("p")&&TABS.some(x=>x[0]===h.get("p"))&&h.get("p")!==S.tab){S.tab=h.get("p"); render()}});
+let rz; addEventListener("resize",()=>{clearTimeout(rz); rz=setTimeout(render,150)});
+/* a page left open overnight picks up the new data when it is next looked at */
+const OPENED=new Date().toDateString(); addEventListener("visibilitychange",()=>{if(!document.hidden&&new Date().toDateString()!==OPENED) location.reload()});
+render();
+</script>
+</body>
+</html>
