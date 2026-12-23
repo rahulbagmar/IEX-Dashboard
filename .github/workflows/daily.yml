@@ -1,0 +1,42 @@
+name: Daily update
+
+on:
+  schedule:
+    - cron: "31 18 * * *"     # 12:01 AM India time (GitHub often starts timers late)
+    - cron: "30 0 * * *"      # 6:00 AM India time: catches up if the midnight run was missed or IEX was late
+  push:
+    branches: [main]
+    paths: ["data/inputs.json", "template.html", "**.py", ".github/workflows/daily.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: daily-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Fetch from IEX and rebuild the page
+        run: python update_site.py
+      - name: Save and publish
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data index.html
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Daily data $(TZ=Asia/Kolkata date +'%d %b %Y')"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Page build not started from here; check Settings > Pages is set to deploy from the main branch"
