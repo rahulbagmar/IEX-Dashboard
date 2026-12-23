@@ -1,0 +1,99 @@
+{
+ "fees": {
+  "FY27": {
+   "dam": 40,
+   "rtm": 40,
+   "gdam": 40,
+   "hpdam": 40,
+   "tam": 40,
+   "dac": 40,
+   "cert": 20
+  }
+ },
+ "reported": {
+  "2026-04-01": {
+   "dam": 4624,
+   "rtm": 5069,
+   "tam": 1807,
+   "green": 841,
+   "rec": 118
+  },
+  "2026-05-01": {
+   "dam": 4417,
+   "rtm": 5529,
+   "tam": 2004,
+   "green": 1034,
+   "rec": 610
+  },
+  "2026-06-01": {
+   "dam": 4304,
+   "rtm": 5420,
+   "tam": 1533,
+   "green": 953,
+   "rec": 249
+  },
+  "2026-07-01": {
+   "dam": 5087,
+   "rtm": 5631,
+   "tam": 1774,
+   "green": 1035,
+   "rec": 711
+  },
+  "2026-08-01": {
+   "dam": 5517,
+   "rtm": 5565,
+   "tam": 1765,
+   "green": 1091,
+   "rec": 291
+  },
+  "2026-09-01": {
+   "dam": 4251,
+   "rtm": 5294,
+   "tam": 1939,
+   "green": 737,
+   "rec": 525
+  },
+  "2026-10-01": {
+   "dam": 4508,
+   "rtm": 5670,
+   "tam": 2175,
+   "green": 738,
+   "rec": 1222
+  },
+  "2026-11-01": {
+   "dam": 4831,
+   "rtm": 5896,
+   "tam": 1995,
+   "green": 884,
+   "rec": null
+  },
+  "2026-12-01": {
+   "dam": null,
+   "rtm": null,
+   "tam": null,
+   "green": null,
+   "rec": null
+  },
+  "2027-01-01": {
+   "dam": null,
+   "rtm": null,
+   "tam": null,
+   "green": null,
+   "rec": null
+  },
+  "2027-02-01": {
+   "dam": null,
+   "rtm": null,
+   "tam": null,
+   "green": null,
+   "rec": null
+  },
+  "2027-03-01": {
+   "dam": null,
+   "rtm": null,
+   "tam": null,
+   "green": null,
+   "rec": null
+  }
+ }
+}
